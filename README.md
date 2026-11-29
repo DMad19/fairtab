@@ -2,7 +2,7 @@
 
 **Track 01: Test Something Real** | *Toggle Wars: The Flagsmith Experimentation Hackathon*
 
-> **Demo Video:** [Paste Your YouTube / Loom Link Here]
+> **Demo Video:** [Watch FairTab Demo Video](https://drive.google.com/file/d/1jN6EFTqHwEiywFsArYJPtzDyMPvpd2Bk/view?usp=drive_link)
 
 ---
 
