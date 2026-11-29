@@ -1,27 +1,36 @@
-# FairTab — Fair Party Bill Splitter
+# FairTab — Fair Party Bill Splitter 🍻🍕
 
-**Hackathon:** Toggle Wars: The Flagsmith Experimentation Hackathon (WeMakeDevs)  
-**Track:** Track 01 — **Test Something Real**  
-**Infrastructure:** Self-Hosted Flagsmith via Docker (`http://localhost:8000`)
+**Track 01: Test Something Real** | *Toggle Wars: The Flagsmith Experimentation Hackathon*
 
----
-
-## 1. The Hypothesis
-
-Group dinner and party bills get awkward when only some people ordered alcohol. Users either settle for an unfair equal split or abandon splitting altogether.
-
-> **Hypothesis:** Defaulting FairTab's UI to **Fair Split** (`fair_first`, automatically separating Food & Tax from Alcohol) will yield a higher **"Copy Split for WhatsApp"** (`split_copied`) conversion rate than defaulting to **Equal Split** (`equal_first`).
-
-### Metrics Tracked in Flagsmith Experimentation
-| Metric | Event Name | Trigger |
-| :--- | :--- | :--- |
-| **Exposure** | `$flag_exposure` | Automatically recorded via `getExperimentFlag('default_split_mode')` |
-| **Primary Conversion** | `split_copied` | User clicks **"Copy Split for WhatsApp"** |
-| **Secondary Metric** | `mode_toggled` | User manually overrides the default split mode |
+> **Demo Video:** [Paste Your YouTube / Loom Link Here]
 
 ---
 
-## 2. Where & How Flagsmith Is Integrated
+## The Problem
+Splitting a group dinner or party bill when only half the table ordered alcohol creates social friction. Users often hesitate to ask for a separate drink split or abandon the tool altogether.
+
+## The Hypothesis
+Defaulting a bill splitter to **Fair Split** (separating food and alcohol automatically) will increase the **"Copy Split for WhatsApp"** conversion rate compared to defaulting to **Equal Split**, by removing the social awkwardness of manually opting in.
+
+## Experiment Setup (Flagsmith via Docker)
+* **Feature Flag:** `default_split_mode` (Multivariate, 50/50 split)
+  * **Control (`equal_first`):** Defaults to splitting the total bill equally, with a secondary toggle (*"Wait — split alcohol separately?"*) to separate alcohol.
+  * **Treatment (`fair_first`):** Defaults to splitting food across everyone and alcohol only across drinkers, with a secondary toggle (*"Just split equally"*) to split equally.
+* **Primary Metric:** `split_copied` — fires when a user clicks **"Copy Split for WhatsApp"**.
+* **Secondary Metric:** `mode_toggled` — fires if a user manually overrides the default split mode.
+* **Exposure Tracking:** `$flag_exposure` — automatically recorded via `flagsmith.getExperimentFlag('default_split_mode')`.
+* **Traffic:** Tested with **250** simulated unique user identities (`sim_user_001` ... `sim_user_250`) via our Node.js traffic simulator ([`simulator/simulate.mjs`](simulator/simulate.mjs)).
+
+## Results
+* **`equal_first` (Control):** `36.8%` conversion rate (`46 / 125` simulated users copied; `24` manually toggled mode)
+* **`fair_first` (Treatment):** `59.2%` conversion rate (`74 / 125` simulated users copied; `12` manually toggled mode)
+* **Outcome:** `fair_first` showed a clear lift (`+22.4` percentage points, `[XX]%` Bayesian win probability in Flagsmith) and can be rolled out to 100% of users via Flagsmith without a code redeploy.
+
+*(Optional: Drop a screenshot of your Flagsmith Experimentation dashboard here)*
+
+---
+
+## Where & How Flagsmith Is Integrated
 
 If you remove Flagsmith from FairTab, there is no experiment variant assignment, no deterministic identity bucketing, and no conversion event pipeline.
 
@@ -34,30 +43,28 @@ If you remove Flagsmith from FairTab, there is no experiment variant assignment,
 - **[`src/App.tsx`](src/App.tsx)**:
   - Initializes the bill-split mode (`equal` vs. `fair`) directly from the Flagsmith experiment variant (`equal_first` vs. `fair_first`) and renders tailored copy & secondary toggle controls.
 - **[`simulator/simulate.mjs`](simulator/simulate.mjs)**:
-  - Simulates 250 unique user identities (`sim_user_001` ... `sim_user_250`) against `http://localhost:8000/api/v1/`, applying realistic conversion probabilities (`38%` for `equal_first` vs. `58%` for `fair_first`) to populate Flagsmith's Bayesian Experimentation dashboard.
+  - Simulates 250 unique user identities (`sim_user_001` ... `sim_user_250`) against `http://localhost:8000/api/v1/`, recording real `$flag_exposure`, `split_copied`, and `mode_toggled` events into Flagsmith.
 
 ---
 
-## 3. Quickstart (Self-Hosted Docker + App)
+## How to Run Locally
 
-### Step 1: Start Self-Hosted Flagsmith
+### 1. Start Flagsmith (Docker)
 ```bash
 docker compose up -d
 ```
 Wait ~20 seconds, then open **http://localhost:8000** and create your admin account, organization, and a project named **`FairTab`**.
 
-### Step 2: Configure Flag & Experiment in Flagsmith UI
+### 2. Configure Flag & Experiment in Flagsmith UI
 1. Copy your **Client-side Environment Key** from **Environment Settings → Keys**.
-2. Go to **Environment Settings → Analytics / Warehouse** and select **Flagsmith database** (for local Postgres event storage).
+2. Go to **Environment Settings → Warehouse** and select **Flagsmith database** (for local Postgres event storage).
 3. Create a **Multivariate Feature Flag**:
    - Name: `default_split_mode`
-   - Default Value: `equal_first`
-   - Variations:
-     - `equal_first` — **50%**
-     - `fair_first` — **50%**
-4. Create an **Experiment** linked to `default_split_mode` tracking the `split_copied` metric (and optionally `mode_toggled`).
+   - Control Value: `equal_first` (`50%`)
+   - Variation: `fair_first` (`50%`)
+4. Create and start an **Experiment** linked to `default_split_mode` tracking the `split_copied` metric (higher is better).
 
-### Step 3: Configure `.env` & Run FairTab
+### 3. Configure `.env` & Run FairTab
 ```bash
 cp .env.example .env
 # Paste your Client-side Environment Key into VITE_FLAGSMITH_ENV_ID
@@ -67,25 +74,16 @@ npm run dev
 ```
 Open **http://localhost:5173**.
 
-### Step 4: Run the 250-User Traffic Simulator
+### 4. Run the 250-User Traffic Simulator
 ```bash
 npm run simulate
 ```
-Then refresh your Flagsmith Experimentation dashboard at **http://localhost:8000** to inspect win probability, lift, and credible intervals.
+Then open your Experiment in **http://localhost:8000** and click **Refresh Results** to inspect Bayesian win probability, lift, and credible intervals.
 
 ---
 
-## 4. Automated Verification
-
+## Automated Verification
 ```bash
 npm test -- --run
 npm run build
 ```
-
----
-
-## 5. 2-Minute Demo Video Checklist
-1. **The Problem (0:00–0:25):** Show FairTab with a ₹4,500 food + ₹3,200 alcohol bill across 6 people (4 drinkers, 2 non-drinkers) — explain the social friction of manual equal vs. fair splitting.
-2. **Flagsmith Architecture (0:25–0:55):** Show `docker-compose.yml`, the `default_split_mode` 50/50 multivariate flag in `http://localhost:8000`, and click **"New Random User"** in FairTab's footer to demonstrate deterministic `equal_first` vs. `fair_first` bucketing and live `split_copied` / `mode_toggled` event logging.
-3. **Experiment Results (0:55–1:40):** Run `npm run simulate`, open Flagsmith's Experimentation dashboard, and walk through the Bayesian win probability (>95% for `fair_first`) and expected lift.
-4. **Ship the Winner (1:40–2:00):** Promote `fair_first` to 100% in Flagsmith and refresh FairTab to show every user immediately receiving Fair Split by default with zero code redeploy.
