@@ -22,9 +22,9 @@ Defaulting a bill splitter to **Fair Split** (separating food and alcohol automa
 * **Traffic:** Tested with **250** simulated unique user identities (`sim_user_001` ... `sim_user_250`) via our Node.js traffic simulator ([`simulator/simulate.mjs`](simulator/simulate.mjs)).
 
 ## Results
-* **`equal_first` (Control):** `36.8%` conversion rate (`46 / 125` simulated users copied; `24` manually toggled mode)
-* **`fair_first` (Treatment):** `59.2%` conversion rate (`74 / 125` simulated users copied; `12` manually toggled mode)
-* **Outcome:** `fair_first` showed a clear lift (`+22.4` percentage points, `[XX]%` Bayesian win probability in Flagsmith) and can be rolled out to 100% of users via Flagsmith without a code redeploy.
+* **`equal_first` (Control):** `35.2%` conversion rate (`44 / 125` exposures converted on `split_copied`; `40` manually toggled mode)
+* **`fair_first` (Treatment):** `64.0%` conversion rate (`80 / 125` exposures converted on `split_copied`; `12` manually toggled mode)
+* **Outcome:** `fair_first` won with **`99.94%` Bayesian win probability** (`+81.8%` relative lift; credible interval `+32.2%` to `+131.4%`; `0` excluded identities) in Flagsmith's Experimentation engine and can be rolled out to 100% of users via Flagsmith without a code redeploy.
 
 *(Optional: Drop a screenshot of your Flagsmith Experimentation dashboard here)*
 
